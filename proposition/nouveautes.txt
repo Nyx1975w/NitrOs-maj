@@ -1,1 +1,1 @@
-Nouveau style pour toutes les applis, theme sombre bleu nuit.
+Page Pilotes : ce qui marche sur ce PC, et envoi de la configuration par QR code.
