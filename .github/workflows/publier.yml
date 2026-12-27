@@ -1,0 +1,57 @@
+name: Publier une version de NitrOs
+
+# Une version proposee sur la branche « proposition » attend l'accord de
+# Nyx1975w (environnement « publication ») avant d'etre signee et publiee.
+on:
+  push:
+    branches: [proposition]
+
+permissions:
+  contents: write
+
+jobs:
+  # Sans relecteur obligatoire, la version partirait sans accord : on refuse.
+  controle:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: L'accord de Nyx1975w est-il obligatoire ?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/publication" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[].reviewer.login] | index("Nyx1975w") != null' \
+            | grep -qx true || {
+              echo "::error::Environnement « publication » absent, ou sans Nyx1975w comme relecteur obligatoire."
+              exit 1
+            }
+
+  publier:
+    needs: controle
+    runs-on: ubuntu-latest
+    environment: publication
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signer
+        env:
+          CLE_MAJ: ${{ secrets.CLE_MAJ }}
+        run: |
+          set -eu
+          umask 077
+          python3 -m pip install --quiet --break-system-packages cryptography
+          printf '%s\n' "$CLE_MAJ" > "$RUNNER_TEMP/cle.pem"
+          trap 'rm -f "$RUNNER_TEMP/cle.pem"' EXIT
+          version=$(cat proposition/version.txt)
+          echo "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'
+          python3 signer.py "$RUNNER_TEMP/cle.pem" proposition/install.gz "$version" "$(cat proposition/nouveautes.txt)" publie
+          python3 verifier.py publie
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(cat proposition/version.txt)
+          gh release create "$version" publie/maj.txt publie/NitrOs-maj.gz \
+            --target "$GITHUB_SHA" --title "NitrOs $version" --notes-file proposition/nouveautes.txt --latest
