@@ -1,1 +1,1 @@
-Page Pilotes : ce qui marche sur ce PC, et envoi de la configuration par QR code.
+Ecran de demarrage anime, choix NitrOs ou Windows, nouveaux sons, verre liquide et textures.
