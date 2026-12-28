@@ -1,1 +1,1 @@
-Wi-Fi, premiere etape : la carte de l'Acer liste les reseaux (la connexion viendra ensuite).
+Wi-Fi : connexion avec mot de passe (WPA2) et retour automatique sur votre reseau.
