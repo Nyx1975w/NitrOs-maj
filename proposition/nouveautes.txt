@@ -1,1 +1,1 @@
-Wi-Fi : connexion avec mot de passe (WPA2) et retour automatique sur votre reseau.
+Installeur plus clair, vitesse de la souris, secondes sur la grande horloge, curseur dans la recherche, selection corrigee dans Fichiers, vue des disques.
